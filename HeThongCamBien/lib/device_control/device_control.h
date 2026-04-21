@@ -7,8 +7,9 @@ void device_init();
 void controlFan_Task();
 void controlLED1_Task();
 void controlLED2_Task();
+void touchSensor_Task();
 
-/* Getter Setter */
+/* Getter & Setter */
 // ===== Fan =====
 bool getFanState();
 bool getFanMode();

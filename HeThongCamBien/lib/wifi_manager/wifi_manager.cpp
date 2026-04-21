@@ -8,14 +8,13 @@
 #include "secrets.h"
 #include "display_manager.h"
 
-
-extern Adafruit_SSD1306 display;  // Sử dụng obj display đã được khởi tạo trong display_manager.cpp
+extern Adafruit_SSD1306 display; // Sử dụng obj display đã được khởi tạo trong display_manager.cpp
 
 /* Button Reset WiFi */
 #define BTN_PIN 0
 
 /* EEPROM */
-#define EEPROM_SIZE 128
+#define EEPROM_SIZE 128 // 128 bytes
 #define SSID_ADDR 0
 #define PASS_ADDR 32
 
@@ -246,13 +245,13 @@ const char html[] PROGMEM = R"rawliteral(
   </div>
 
   <script>
-    function setStatus(message, type = "info"){
+    function setStatus(message, type = "info"){     /* Cập nhật trạng thái trên giao diện */
       const status = document.getElementById("status");
       status.className = "status " + type;
       status.innerHTML = message;
     }
 
-    function togglePassword(){
+    function togglePassword(){   /* Hiển/ẩn mật khẩu */
       const input = document.getElementById("password");
       const btn = document.querySelector(".toggle-pass");
       if(input.type === "password"){
@@ -264,7 +263,7 @@ const char html[] PROGMEM = R"rawliteral(
       }
     }
 
-    window.onload = function() {
+    window.onload = function() {    /* Sau khi tải trang xong thì auto scanWifi */
       scanWifi();
     }
 
@@ -293,6 +292,7 @@ const char html[] PROGMEM = R"rawliteral(
           }
         }
       };
+      /* Gọi API "/scanWifi" từ ESP32 để lấy danh sách WiFi */
       xhttp.open("GET", "/scanWifi", true);
       xhttp.send();
     }
@@ -318,6 +318,8 @@ const char html[] PROGMEM = R"rawliteral(
           }
         }
       };
+        /* Gọi API "/saveWifi" từ ESP32 để lưu SSID và PASS vào EEPROM */
+        /* Dùng encodeURIComponent để đảm bảo SSID và PASS được gửi đúng định dạng qua URL */
       xhttp.open("GET", "/saveWifi?ssid=" + encodeURIComponent(ssid) + "&pass=" + encodeURIComponent(pass), true);
       xhttp.send();
     }
@@ -335,6 +337,7 @@ const char html[] PROGMEM = R"rawliteral(
           }
         }
       };
+        /* Gọi API "/reStart" từ ESP32 để khởi động lại thiết bị */
       xhttp.open("GET", "/reStart", true);
       xhttp.send();
     }
@@ -365,7 +368,7 @@ static void clearWifiCredentials()
   {
     EEPROM.write(i, 0);
   }
-  EEPROM.commit();
+  EEPROM.commit(); // Lưu thay đổi vào EEPROM
   Serial.println("EEPROM cleared!");
 }
 
@@ -373,15 +376,15 @@ static void clearWifiCredentials()
 static void setupWebServer()
 {
   webServer.on("/", []()
-               { webServer.send(200, "text/html", html); });
+               { webServer.send(200, "text/html", html); }); // Khi vào địa chỉ IP của ESP32 thì server trả về trang HTML cấu hình WiFi.
 
   webServer.on("/scanWifi", []()
                {
     Serial.println("Scanning wifi network...");
 
     WiFi.mode(WIFI_AP_STA);
-    int wifi_nets = WiFi.scanNetworks();
-    DynamicJsonDocument doc(1024);
+    int wifi_nets = WiFi.scanNetworks();  // Quét các mạng WiFi xung quanh và trả về số lượng mạng tìm thấy.
+    DynamicJsonDocument doc(1024);        // chứa chuỗi JSON
 
     for (int i = 0; i < wifi_nets; i++)
     {
@@ -390,7 +393,7 @@ static void setupWebServer()
 
     String wifiList;
     serializeJson(doc, wifiList);
-    webServer.send(200, "application/json", wifiList); });
+    webServer.send(200, "application/json", wifiList); }); // Trả về Client danh sách WiFi đã quét được dưới dạng JSON.
 
   webServer.on("/saveWifi", []()
                {
@@ -405,7 +408,7 @@ static void setupWebServer()
 
     EEPROM.writeString(SSID_ADDR, ssid_temp);
     EEPROM.writeString(PASS_ADDR, password_temp);
-    EEPROM.commit();
+    EEPROM.commit();  // Lưu thay đổi vào EEPROM
 
     webServer.send(200, "text/plain", "WiFi saved! Please restart ESP32."); });
 
@@ -415,7 +418,7 @@ static void setupWebServer()
     delay(1500);
     ESP.restart(); });
 
-  webServer.begin();
+  webServer.begin(); // Khởi tạo web server để lắng nghe các request từ client.
   Serial.println("WebServer started");
 }
 
@@ -491,7 +494,7 @@ static bool connectToSavedWifi()
   }
 
   WiFi.mode(WIFI_STA);
-  WiFi.begin(ssid.c_str(), password.c_str());
+  WiFi.begin(ssid.c_str(), password.c_str()); // c_str(): chuyển String sang kiểu const char* phù hợp với hàm begin()
 
   Serial.print("Connecting WiFi");
   display.clearDisplay();
@@ -547,18 +550,18 @@ void wifi_init()
 
   if (!connectToSavedWifi())
   {
-    startConfigPortal();  
+    startConfigPortal();
   }
   else
   {
-    setupWebServer();  // vẫn chạy web server khi đã connect WiFi -> Thay đổi WiFi.
+    setupWebServer(); // vẫn chạy web server khi đã connect WiFi -> Thay đổi WiFi.
   }
 }
 
 void wifi_loop()
 {
   checkButton();
-  webServer.handleClient(); // Lắng nghe các request từ web server (client).
+  webServer.handleClient(); // Lắng nghe các request từ client.
 
   if (wifiConnected)
   {
@@ -571,7 +574,7 @@ void wifi_loop()
   }
 }
 
-bool wifi_isConnected()  
+bool wifi_isConnected()
 {
   return wifiConnected;
 }

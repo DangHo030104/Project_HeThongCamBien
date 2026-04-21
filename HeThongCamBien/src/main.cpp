@@ -22,23 +22,23 @@ void setup()
 
   wifi_init();
 
+  app_init(timer);
+
   if (wifi_isConnected())
   {
     configTime_NTP();
 
     blynk_init(timer);
-
-    app_init(timer);
   }
 }
 
 void loop()
 {
+  timer.run(); // Chạy các tác vụ định kỳ
   wifi_loop();
 
   if (wifi_isConnected())
   {
     blynk_run();
-    timer.run();
   }
 }

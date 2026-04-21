@@ -5,19 +5,24 @@
 #include <ld2410.h>
 
 /* DHT11 */
-#define DHTPIN 4
+#define DHT_PIN 33
 #define DHTTYPE DHT11
 
 /* LDR */
 #define LDR_PIN 34
 
 /* LD2410 */
-#define RADAR_SERIAL Serial1
-#define RADAR_RX_PIN 17
-#define RADAR_TX_PIN 18
+#define RADAR_SERIAL Serial2
+#define RADAR_RX_PIN 16
+#define RADAR_TX_PIN 17
+
+/* TTP223 pins */
+#define TOUCH_FAN_PIN 5
+#define TOUCH_LED1_PIN 18
+#define TOUCH_LED2_PIN 19
 
 // ===== Internal objects =====
-static DHT dht(DHTPIN, DHTTYPE);
+static DHT dht(DHT_PIN, DHTTYPE);
 static ld2410 radar;
 
 // ===== Internal states =====
@@ -37,9 +42,9 @@ static String lightLevel = "";
 void sensor_init()
 {
   dht.begin();
-  
+
   RADAR_SERIAL.begin(256000, SERIAL_8N1, RADAR_RX_PIN, RADAR_TX_PIN); // Init radar UART
-  
+
   if (radar.begin(RADAR_SERIAL))
   {
     Serial.println("Radar connected");
@@ -48,6 +53,10 @@ void sensor_init()
   {
     Serial.println("Radar NOT connected");
   }
+
+  pinMode(TOUCH_FAN_PIN, INPUT);
+  pinMode(TOUCH_LED1_PIN, INPUT);
+  pinMode(TOUCH_LED2_PIN, INPUT);
 }
 
 void readDHT_Task()
@@ -86,11 +95,11 @@ void readLDR_Task()
     lightLevel = "☀ SÁNG";
 }
 
-void readRadar()
+void readRadar_Task()
 {
   radar.read();
 
-  presenceDetected = radar.presenceDetected();            
+  presenceDetected = radar.presenceDetected();
   movingDetected = radar.movingTargetDetected();
   stationaryDetected = radar.stationaryTargetDetected();
 }
@@ -134,4 +143,19 @@ bool isMovingDetected()
 bool isStationaryDetected()
 {
   return stationaryDetected;
+}
+
+bool getTouchFan()
+{
+  return digitalRead(TOUCH_FAN_PIN);
+}
+
+bool getTouchLED1()
+{
+  return digitalRead(TOUCH_LED1_PIN);
+}
+
+bool getTouchLED2()
+{
+  return digitalRead(TOUCH_LED2_PIN);
 }

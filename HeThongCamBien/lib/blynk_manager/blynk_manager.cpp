@@ -96,7 +96,7 @@ BLYNK_WRITE(V8) // RELAY2_LED1
   Serial.print("V8 received: ");
   Serial.println(value);
 
-  if (!getLED1Mode()) 
+  if (!getLED1Mode())
   {
     setLED1State(value == 1);
   }
@@ -139,7 +139,7 @@ BLYNK_WRITE(V16) // RELAY3_LED2
   Serial.print("V16 received: ");
   Serial.println(value);
 
-  if (!getLED2Mode()) 
+  if (!getLED2Mode())
   {
     setLED2State(value == 1);
   }
@@ -159,14 +159,14 @@ BLYNK_WRITE(V18) // LED2_MODE
 
 void blynk_init(BlynkTimer &timer)
 {
-    // Kết nối Blynk
-    Blynk.config(BLYNK_AUTH_TOKEN);
-    Blynk.connect(10000);
+  // Kết nối Blynk
+  Blynk.config(BLYNK_AUTH_TOKEN);
+  Blynk.connect(10000);
 
-    timer.setInterval(500000L, sendDataToBlynk); // (2-5s) -> RealTime.
+  timer.setInterval(120000L, sendDataToBlynk); // (2-5s) -> RealTime.
 }
 
 void blynk_run()
 {
-    Blynk.run();
+  Blynk.run();
 }

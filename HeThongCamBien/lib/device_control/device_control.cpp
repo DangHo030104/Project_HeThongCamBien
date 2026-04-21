@@ -12,19 +12,28 @@
 
 // ===== Internal states =====
 static bool fanState = false;
-static bool fanMode = true; // Blynk: 0: MANUAL, 1: AUTO
+static bool fanMode = true; // 0: MANUAL, 1: AUTO
 
 static float tempOnFan = 30.0;
 static float tempOffFan = 29.0;
 
 static bool led1State = false;
-static bool led1Mode = true; // Blynk: 0: MANUAL, 1: AUTO
+static bool led1Mode = true; // 0: MANUAL, 1: AUTO
 
 static bool led2State = false;
-static bool led2Mode = true; // Blynk: 0: MANUAL, 1: AUTO
+static bool led2Mode = true; // 0: MANUAL, 1: AUTO
 
 static int lightOnLed = 2500;  // Tối hơn mức này (Lớn hơn) -> bật LED
 static int lightOffLed = 1500; // Sáng hơn mức này (Nhỏ hơn) -> tắt LED
+
+/* Lưu trạng thái Touch trước đó để chỉ xử lý khi có thay đổi */
+static bool lastFanTouchState = HIGH;
+static bool lastLED1TouchState = HIGH;
+static bool lastLED2TouchState = HIGH;
+
+static unsigned long lastFanDebounceTime = 0;
+static unsigned long lastLED1DebounceTime = 0;
+static unsigned long lastLED2DebounceTime = 0;
 
 /* Public Functions */
 
@@ -40,10 +49,9 @@ void device_init()
     digitalWrite(LED2_PIN, HIGH);
 }
 
+/* ===== AUTO MODE ===== */
 void controlFan_Task()
 {
-    readRadar(); 
-
     if (fanMode)
     {
         if (!fanState && getTemp() >= getTempOnFan() && isPresenceDetected())
@@ -59,10 +67,11 @@ void controlFan_Task()
     digitalWrite(FAN_PIN, fanState ? LOW : HIGH);
 }
 
+// LED1: sân vườn
 void controlLED1_Task()
 {
     int lightValue = getLightValue();
-    
+
     if (led1Mode)
     {
         if (!led1State && lightValue >= getLightOnLed())
@@ -78,17 +87,18 @@ void controlLED1_Task()
     digitalWrite(LED1_PIN, led1State ? LOW : HIGH);
 }
 
+// LED2: trong nhà
 void controlLED2_Task()
 {
     int lightValue = getLightValue();
 
     if (led2Mode)
     {
-        if (!led2State && lightValue >= getLightOnLed() && isPresenceDetected())  // Chỉ bật LED2 khi có người và ánh sáng đủ tối
+        if (!led2State && lightValue >= getLightOnLed() && isPresenceDetected()) // Chỉ bật LED2 khi có người và ánh sáng đủ tối
         {
             led2State = true;
-        } 
-        else if (led2State && (lightValue <= getLightOffLed() || !isPresenceDetected()))
+        }
+        else if (led2State && (lightValue <= getLightOffLed() || !isPresenceDetected())) // Tắt LED2 khi ánh sáng đủ sáng hoặc không có người
         {
             led2State = false;
         }
@@ -96,6 +106,52 @@ void controlLED2_Task()
 
     digitalWrite(LED2_PIN, led2State ? LOW : HIGH);
 }
+
+/* ===== MANUAL MODE ===== */
+void touchSensor_Task()
+{
+    bool fanTouchState = getTouchFan();
+    bool led1TouchState = getTouchLED1();
+    bool led2TouchState = getTouchLED2();
+
+    // FAN
+    if (fanTouchState != lastFanTouchState)
+    {
+        if (millis() - lastFanDebounceTime >= 100) // debouce 100 ms
+        {
+            lastFanDebounceTime = millis();
+            lastFanTouchState = fanTouchState;
+            setFanMode(false);                 // MANUAL
+            setFanState(fanTouchState == LOW); // LOW = ON, HIGH = OFF
+        }
+    }
+
+    // LED1
+    if (led1TouchState != lastLED1TouchState)
+    {
+        if (millis() - lastLED1DebounceTime >= 100) // debouce 100 ms
+        {
+            lastLED1DebounceTime = millis();
+            lastLED1TouchState = led1TouchState;
+            setLED1Mode(false);                  // MANUAL
+            setLED1State(led1TouchState == LOW); // LOW = ON, HIGH = OFF
+        }
+    }
+
+    // LED2
+    if (led2TouchState != lastLED2TouchState)
+    {
+        if (millis() - lastLED2DebounceTime >= 100) // debouce 100 ms
+        {
+            lastLED2DebounceTime = millis();
+            lastLED2TouchState = led2TouchState;
+            setLED2Mode(false);                  // MANUAL
+            setLED2State(led2TouchState == LOW); // LOW = ON, HIGH = OFF
+        }
+    }
+}
+
+/* Getter & Setter */
 
 // ===== Fan =====
 bool getFanState()

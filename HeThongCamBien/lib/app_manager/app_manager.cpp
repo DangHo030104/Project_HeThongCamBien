@@ -49,13 +49,18 @@ static void debugLog_Task()
 
 /* Public Functions */
 
-void app_init(BlynkTimer &timer)
+void app_init(BlynkTimer &timer) // Schedule tasks
 {
-  timer.setInterval(2000L, readDHT_Task);     // 2 giây
+  timer.setInterval(2000L, readDHT_Task);   // 2 giây
+  timer.setInterval(1000L, readLDR_Task);   // 1 giây
+  timer.setInterval(1000L, readRadar_Task); // 1 giây
+
+  timer.setInterval(50L, touchSensor_Task); // 50 ms
+
   timer.setInterval(1000L, controlFan_Task);  // 1 giây
-  timer.setInterval(1000L, readLDR_Task);     // 1 giây
   timer.setInterval(1000L, controlLED1_Task); // 1 giây
   timer.setInterval(1000L, controlLED2_Task); // 1 giây
-  timer.setInterval(1000L, updateOLED_Task);  // 1 giây
-  timer.setInterval(2000L, debugLog_Task);    // 2 giây
+
+  timer.setInterval(1000L, updateOLED_Task); // 1 giây
+  timer.setInterval(2000L, debugLog_Task);   // 2 giây
 }
