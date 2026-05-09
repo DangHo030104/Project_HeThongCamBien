@@ -19,9 +19,7 @@ static void debugLog_Task()
   Serial.print(getHumi());
   Serial.println(" %");
 
-  Serial.print("Fan: ");
-  Serial.print(getFanState() ? "ON" : "OFF");
-  Serial.print(" | Presence: ");
+  Serial.print("Presence: ");
   Serial.print(isPresenceDetected() ? "YES" : "NO");
   Serial.print(" - Moving: ");
   Serial.print(isMovingDetected() ? "YES" : "NO");
@@ -31,13 +29,15 @@ static void debugLog_Task()
   Serial.print(getLightValue());
   Serial.print(" ~ ");
   Serial.print(getLightValuePercent());
-  Serial.print("%");
+  Serial.println("%");
+
+  Serial.print("Fan: ");
+  Serial.print(getFanState() ? "ON" : "OFF");
   Serial.print(" | LED1: ");
   Serial.print(getLED1State() ? "ON" : "OFF");
   Serial.print(" | LED2: ");
   Serial.println(getLED2State() ? "ON" : "OFF");
-
-  Serial.print("Mode: ");
+  Serial.print("Fan Mode: ");
   Serial.print(getFanMode() ? "AUTO" : "MANUAL");
   Serial.print(" | LED1 Mode: ");
   Serial.print(getLED1Mode() ? "AUTO" : "MANUAL");
@@ -51,16 +51,16 @@ static void debugLog_Task()
 
 void app_init(BlynkTimer &timer) // Schedule tasks
 {
-  timer.setInterval(2000L, readDHT_Task);   // 2 giây
-  timer.setInterval(1000L, readLDR_Task);   // 1 giây
-  timer.setInterval(1000L, readRadar_Task); // 1 giây
+  timer.setInterval(2000L, readDHT_Task);     // 2s
+  timer.setInterval(1000L, readLDR_Task);     // 1s
+  timer.setInterval(1000L, readRadar_Task);   // 1s
 
-  timer.setInterval(50L, touchSensor_Task); // 50 ms
+  timer.setInterval(50L, touchSensor_Task);   // 50ms
 
-  timer.setInterval(1000L, controlFan_Task);  // 1 giây
-  timer.setInterval(1000L, controlLED1_Task); // 1 giây
-  timer.setInterval(1000L, controlLED2_Task); // 1 giây
+  timer.setInterval(200L, controlFan_Task);   // 200ms
+  timer.setInterval(200L, controlLED1_Task);  // 200ms
+  timer.setInterval(200L, controlLED2_Task);  // 200ms
 
-  timer.setInterval(1000L, updateOLED_Task); // 1 giây
-  timer.setInterval(2000L, debugLog_Task);   // 2 giây
+  timer.setInterval(1000L, updateOLED_Task);  // 1s
+  //timer.setInterval(2000L, debugLog_Task);    // 5s
 }

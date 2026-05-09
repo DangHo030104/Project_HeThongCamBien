@@ -5,5 +5,6 @@
 
 void blynk_init(BlynkTimer &timer);
 void blynk_run();
+void blynk_sendDataNow();
 
 #endif /* _BLYNK_MANAGER_H_ */

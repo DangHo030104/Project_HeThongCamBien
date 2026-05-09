@@ -33,6 +33,9 @@ static void sendDataToBlynk()
   Blynk.virtualWrite(V16, getLED2State() ? 1 : 0);
   Blynk.virtualWrite(V17, getLED2State() ? "ON" : "OFF");
   Blynk.virtualWrite(V18, getLED2Mode() ? 1 : 0);
+
+  Blynk.virtualWrite(V19, isMovingDetected() ? 1 : 0);
+  Blynk.virtualWrite(V20, isStationaryDetected() ? 1 : 0);
 }
 
 /* ===== Đồng bộ từ Blynk khi RECONNECT (Giữ nguyên trạng thái trước đó khi RECONNECT ESP32 ~ TH mất điện) ===== */
@@ -163,10 +166,19 @@ void blynk_init(BlynkTimer &timer)
   Blynk.config(BLYNK_AUTH_TOKEN);
   Blynk.connect(10000);
 
-  timer.setInterval(120000L, sendDataToBlynk); // (2-5s) -> RealTime.
+  timer.setInterval(1000, sendDataToBlynk); // (2-5s) -> RealTime.
 }
 
 void blynk_run()
 {
   Blynk.run();
+}
+
+/* Gửi dữ liệu Blynk ngay lập tức (dùng cho cập nhật urgent) */
+void blynk_sendDataNow()
+{
+  if (Blynk.connected())
+  {
+    sendDataToBlynk();
+  }
 }

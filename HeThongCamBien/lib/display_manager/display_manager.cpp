@@ -131,4 +131,5 @@ void configTime_NTP()
 {
   // Đồng bộ thời gian NTP: lấy giờ từ server NTP + múi giờ GMT+7 -> Lưu làm thời gian hệ thống
   configTime(gmtOffset_sec, daylightOffset_sec, ntpServer);
+  delay(500);   // Chờ NTP sync xong.
 }

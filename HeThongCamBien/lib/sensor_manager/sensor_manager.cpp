@@ -44,16 +44,10 @@ void sensor_init()
   dht.begin();
 
   RADAR_SERIAL.begin(256000, SERIAL_8N1, RADAR_RX_PIN, RADAR_TX_PIN); // Init radar UART
-
-  if (radar.begin(RADAR_SERIAL))
-  {
-    Serial.println("Radar connected");
-  }
-  else
-  {
-    Serial.println("Radar NOT connected");
-  }
-
+  delay(500);
+  radar.begin(RADAR_SERIAL);
+  Serial.println("Radar Initialized!");
+  
   pinMode(TOUCH_FAN_PIN, INPUT);
   pinMode(TOUCH_LED1_PIN, INPUT);
   pinMode(TOUCH_LED2_PIN, INPUT);

@@ -34,11 +34,11 @@ void setup()
 
 void loop()
 {
-  timer.run(); // Chạy các tác vụ định kỳ
   wifi_loop();
 
   if (wifi_isConnected())
   {
     blynk_run();
+    timer.run(); // Chạy các tác vụ định kỳ
   }
 }

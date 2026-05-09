@@ -561,6 +561,7 @@ void wifi_init()
 void wifi_loop()
 {
   checkButton();
+
   webServer.handleClient(); // Lắng nghe các request từ client.
 
   if (wifiConnected)
